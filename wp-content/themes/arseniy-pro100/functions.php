@@ -15,6 +15,17 @@ function arseniy_pro100_assets() {
 }
 add_action('wp_enqueue_scripts', 'arseniy_pro100_assets');
 
+function arseniy_pro100_customize_register($wp_customize) {
+    $wp_customize->add_section('arseniy_hero_section', array('title' => 'Главный экран — фото Арсения', 'priority' => 30));
+    $wp_customize->add_setting('arseniy_hero_image', array('sanitize_callback' => 'esc_url_raw'));
+    $wp_customize->add_control(new WP_Customize_Image_Control($wp_customize, 'arseniy_hero_image_control', array(
+        'label' => 'Фотография Арсения для первого экрана',
+        'section' => 'arseniy_hero_section',
+        'settings' => 'arseniy_hero_image'
+    )));
+}
+add_action('customize_register', 'arseniy_pro100_customize_register');
+
 function arseniy_pro100_contact_form() {
     if (empty($_POST['arseniy_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['arseniy_nonce'])), 'arseniy_contact')) {
         wp_safe_redirect(add_query_arg('contact', 'error', wp_get_referer() ?: home_url('/')));
@@ -23,7 +34,8 @@ function arseniy_pro100_contact_form() {
     $name = isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : '';
     $phone = isset($_POST['phone']) ? sanitize_text_field(wp_unslash($_POST['phone'])) : '';
     $message = isset($_POST['message']) ? sanitize_textarea_field(wp_unslash($_POST['message'])) : '';
-    if (!$name || !$phone) {
+    $consent = isset($_POST['consent']) && $_POST['consent'] === '1';
+    if (!$name || !$phone || !$consent) {
         wp_safe_redirect(add_query_arg('contact', 'missing', wp_get_referer() ?: home_url('/')));
         exit;
     }

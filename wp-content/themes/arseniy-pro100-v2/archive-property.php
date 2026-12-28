@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 
 get_header();
 
-$is_taxonomy = is_taxonomy(['region', 'city', 'property_type', 'property_market', 'property_condition']);
+$is_taxonomy = is_tax(['region', 'city', 'property_type', 'property_market', 'property_condition']);
 $archive_title = $is_taxonomy ? single_term_title('', false) : 'Объекты недвижимости';
 $archive_description = $is_taxonomy ? term_description() : 'Квартиры, дома и загородная недвижимость с личным сопровождением.';
 

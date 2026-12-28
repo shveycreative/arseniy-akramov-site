@@ -2,161 +2,173 @@
 if (!defined('ABSPATH')) {
     exit;
 }
+
 get_header();
 
-// ИСПРАВЛЕНО: is_tax вместо несуществующего is_taxonomy
-$is_taxonomy = is_tax(['region', 'city', 'property_type', 'property_market', 'property_condition']);
+while (have_posts()) :
+    the_post();
 
-$archive_title = $is_taxonomy ? single_term_title('', false) : 'Объекты недвижимости';
-$archive_description = $is_taxonomy ? term_description() : 'Квартиры, дома и загородная недвижимость с личным сопровождением.';
+    $post_id = get_the_ID();
+    $price = ap100_money(ap100_meta($post_id, '_ap_price'));
+    $address = ap100_meta($post_id, '_ap_address');
+    $rooms = ap100_meta($post_id, '_ap_rooms');
+    $area = ap100_meta($post_id, '_ap_area');
+    $floor = ap100_meta($post_id, '_ap_floor');
+    $floors = ap100_meta($post_id, '_ap_floors');
+    $features_raw = ap100_meta($post_id, '_ap_features');
+    $video_url = ap100_meta($post_id, '_ap_video_url');
+    $gallery_ids = ap100_gallery_ids($post_id);
 
-if ($is_taxonomy) {
-    $term_link = get_term_link(get_queried_object());
-    $archive_url = !is_wp_error($term_link) ? $term_link : get_post_type_archive_link('property');
-} else {
-    $archive_url = get_post_type_archive_link('property');
-}
-?>
-<div class="page-head">
-    <div class="container">
-        <?php ap100_breadcrumbs(); ?>
-        <p class="eyebrow">Каталог</p>
-        <h1><?php echo esc_html($archive_title); ?></h1>
-        <?php if ($archive_description) : ?>
-            <div class="page-head__description"><?php echo wpautop(wp_kses_post($archive_description)); ?></div>
-        <?php endif; ?>
-    </div>
-</div>
+    $terms = [];
+    foreach (['city', 'region', 'property_type', 'property_market', 'property_condition'] as $taxonomy) {
+        $assigned = get_the_terms($post_id, $taxonomy);
+        $terms[$taxonomy] = ($assigned && !is_wp_error($assigned)) ? $assigned : [];
+    }
 
-<section class="section section--catalog">
-    <div class="container">
-        <form class="filters" method="get" action="<?php echo esc_url($archive_url); ?>">
-            <div class="filters__grid">
-                <p class="form-field">
-                    <label for="filter-region">Регион</label>
-                    <input id="filter-region" type="text" name="region" value="<?php echo esc_attr(ap100_get_param('region')); ?>" list="ap100-region-list" data-ap100-locations="region" autocomplete="off" placeholder="Начните вводить">
-                    <datalist id="ap100-region-list"></datalist>
-                </p>
+    $location_parts = [];
+    foreach (['city', 'region'] as $taxonomy) {
+        if (!empty($terms[$taxonomy])) {
+            $location_parts[] = $terms[$taxonomy][0]->name;
+        }
+    }
+    $location = implode(', ', $location_parts);
+    $features = preg_split('/\r\n|\r|\n/', (string) $features_raw);
+    $features = array_values(array_filter(array_map('trim', $features)));
 
-                <p class="form-field">
-                    <label for="filter-city">Город</label>
-                    <input id="filter-city" type="text" name="city" value="<?php echo esc_attr(ap100_get_param('city')); ?>" list="ap100-city-list" data-ap100-locations="city" autocomplete="off" placeholder="Начните вводить">
-                    <datalist id="ap100-city-list"></datalist>
-                </p>
-
-                <p class="form-field">
-                    <label for="filter-type">Тип недвижимости</label>
-                    <select id="filter-type" name="property_type">
-                        <option value="">Все типы</option>
-                        <?php foreach (ap100_get_property_terms('property_type') as $term) : ?>
-                            <option value="<?php echo esc_attr($term->slug); ?>" <?php selected(ap100_get_param('property_type'), $term->slug); ?>><?php echo esc_html($term->name); ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </p>
-
-                <p class="form-field">
-                    <label for="filter-rooms">Комнат</label>
-                    <select id="filter-rooms" name="rooms">
-                        <option value="">Любое</option>
-                        <?php foreach (['1', '2', '3', '4', '5', '6+'] as $rooms) : ?>
-                            <option value="<?php echo esc_attr($rooms); ?>" <?php selected(ap100_get_param('rooms'), $rooms); ?>><?php echo esc_html($rooms); ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </p>
-
-                <p class="form-field">
-                    <label for="filter-market">Тип рынка</label>
-                    <select id="filter-market" name="market">
-                        <option value="">Любой</option>
-                        <?php foreach (ap100_get_property_terms('property_market') as $term) : ?>
-                            <option value="<?php echo esc_attr($term->slug); ?>" <?php selected(ap100_get_param('market'), $term->slug); ?>><?php echo esc_html($term->name); ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </p>
-
-                <p class="form-field">
-                    <label for="filter-condition">Состояние</label>
-                    <select id="filter-condition" name="condition">
-                        <option value="">Любое</option>
-                        <?php foreach (ap100_get_property_terms('property_condition') as $term) : ?>
-                            <option value="<?php echo esc_attr($term->slug); ?>" <?php selected(ap100_get_param('condition'), $term->slug); ?>><?php echo esc_html($term->name); ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </p>
-
-                <p class="form-field">
-                    <label for="filter-price-min">Цена от, ₽</label>
-                    <input id="filter-price-min" type="number" min="0" step="100000" name="price_min" value="<?php echo esc_attr(ap100_get_param('price_min')); ?>">
-                </p>
-
-                <p class="form-field">
-                    <label for="filter-price-max">Цена до, ₽</label>
-                    <input id="filter-price-max" type="number" min="0" step="100000" name="price_max" value="<?php echo esc_attr(ap100_get_param('price_max')); ?>">
-                </p>
-
-                <p class="form-field">
-                    <label for="filter-area-min">Площадь от, м²</label>
-                    <input id="filter-area-min" type="number" min="0" step="1" name="area_min" value="<?php echo esc_attr(ap100_get_param('area_min')); ?>">
-                </p>
-
-                <p class="form-field">
-                    <label for="filter-area-max">Площадь до, м²</label>
-                    <input id="filter-area-max" type="number" min="0" step="1" name="area_max" value="<?php echo esc_attr(ap100_get_param('area_max')); ?>">
-                </p>
-
-                <p class="form-field">
-                    <label for="filter-floor">Этаж</label>
-                    <input id="filter-floor" type="number" min="0" step="1" name="floor" value="<?php echo esc_attr(ap100_get_param('floor')); ?>">
-                </p>
-
-                <p class="form-field">
-                    <label for="filter-floors">Этажность</label>
-                    <input id="filter-floors" type="number" min="0" step="1" name="floors" value="<?php echo esc_attr(ap100_get_param('floors')); ?>">
-                </p>
-
-                <p class="form-field form-field--wide">
-                    <label for="filter-feature">Дополнительная характеристика</label>
-                    <input id="filter-feature" type="text" name="feature" value="<?php echo esc_attr(ap100_get_param('feature')); ?>" placeholder="Например: парковка, балкон">
-                </p>
-
-                <p class="form-field">
-                    <label for="filter-sort">Сортировка</label>
-                    <select id="filter-sort" name="orderby">
-                        <option value="">Сначала новые</option>
-                        <option value="price_asc" <?php selected(ap100_get_param('orderby'), 'price_asc'); ?>>Сначала дешевле</option>
-                        <option value="price_desc" <?php selected(ap100_get_param('orderby'), 'price_desc'); ?>>Сначала дороже</option>
-                    </select>
-                </p>
+    $gallery_images = [];
+    if (has_post_thumbnail($post_id)) {
+        $gallery_images[] = get_post_thumbnail_id($post_id);
+    }
+    foreach ($gallery_ids as $attachment_id) {
+        if (!in_array($attachment_id, $gallery_images, true) && wp_attachment_is_image($attachment_id)) {
+            $gallery_images[] = $attachment_id;
+        }
+    }
+    ?>
+    <div class="page-head">
+        <div class="container">
+            <?php ap100_breadcrumbs(); ?>
+            <p class="eyebrow">Объект недвижимости</p>
+            <div class="property-head">
+                <div>
+                    <h1><?php the_title(); ?></h1>
+                    <?php if ($address || $location) : ?>
+                        <p class="property-head__address">
+                            <?php echo esc_html($address ?: $location); ?>
+                            <?php if ($address && $location && $address !== $location) : ?>
+                                <span> · <?php echo esc_html($location); ?></span>
+                            <?php endif; ?>
+                        </p>
+                    <?php endif; ?>
+                </div>
+                <?php if ($price) : ?>
+                    <p class="property-head__price"><?php echo esc_html($price); ?></p>
+                <?php endif; ?>
             </div>
-
-            <div class="filters__actions">
-                <button class="button button--primary" type="submit">Показать объекты</button>
-                <a class="button button--ghost" href="<?php echo esc_url($archive_url); ?>">Сбросить</a>
-            </div>
-        </form>
-
-        <?php global $wp_query; ?>
-        <div class="catalog-toolbar">
-            <p>Найдено объектов: <strong><?php echo esc_html($wp_query->found_posts); ?></strong></p>
         </div>
-
-        <?php if (have_posts()) : ?>
-            <div class="property-grid">
-                <?php while (have_posts()) : the_post(); ?>
-                    <?php ap100_property_card(get_the_ID()); ?>
-                <?php endwhile; ?>
-            </div>
-
-            <?php
-            the_posts_pagination([
-                'mid_size' => 1,
-                'add_args' => ap100_filter_args(),
-            ]);
-            ?>
-        <?php else : ?>
-            <?php ap100_empty_state('По выбранным параметрам объектов нет', 'Попробуйте изменить фильтры или сбросить их.', $archive_url, 'Сбросить фильтры'); ?>
-        <?php endif; ?>
     </div>
-</section>
 
-<?php get_footer(); ?>
+    <section class="section">
+        <div class="container property-single">
+            <main class="property-single__main">
+                <?php if ($gallery_images) : ?>
+                    <div class="property-gallery">
+                        <?php foreach ($gallery_images as $index => $attachment_id) : ?>
+                            <div class="property-gallery__item <?php echo $index === 0 ? 'property-gallery__item--main' : 'property-gallery__item--thumb'; ?>">
+                                <?php
+                                echo wp_get_attachment_image(
+                                    $attachment_id,
+                                    $index === 0 ? 'large' : 'medium_large',
+                                    false,
+                                    [
+                                        'loading' => $index === 0 ? 'eager' : 'lazy',
+                                        'decoding' => 'async',
+                                    ]
+                                );
+                                ?>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php else : ?>
+                    <div class="property-gallery">
+                        <div class="property-gallery__item property-gallery__item--main">
+                            <?php echo ap100_placeholder('Фотографии объекта скоро появятся'); ?>
+                        </div>
+                    </div>
+                <?php endif; ?>
+
+                <div class="property-specs">
+                    <?php if ($rooms !== '') : ?>
+                        <div><span>Комнат</span><strong><?php echo esc_html($rooms); ?></strong></div>
+                    <?php endif; ?>
+                    <?php if ($area !== '') : ?>
+                        <div><span>Площадь</span><strong><?php echo esc_html($area); ?> м²</strong></div>
+                    <?php endif; ?>
+                    <?php if ($floor !== '') : ?>
+                        <div><span>Этаж</span><strong><?php echo esc_html($floor); ?></strong></div>
+                    <?php endif; ?>
+                    <?php if ($floors !== '') : ?>
+                        <div><span>Этажность</span><strong><?php echo esc_html($floors); ?></strong></div>
+                    <?php endif; ?>
+                    <?php foreach (['property_type' => 'Тип недвижимости', 'property_market' => 'Тип рынка', 'property_condition' => 'Состояние'] as $taxonomy => $label) : ?>
+                        <?php if (!empty($terms[$taxonomy])) : ?>
+                            <div><span><?php echo esc_html($label); ?></span><strong><?php echo esc_html($terms[$taxonomy][0]->name); ?></strong></div>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                </div>
+
+                <div class="prose property-description">
+                    <?php the_content(); ?>
+                </div>
+
+                <?php if ($features) : ?>
+                    <section class="property-features">
+                        <h2>Особенности объекта</h2>
+                        <ul>
+                            <?php foreach ($features as $feature) : ?>
+                                <li><?php echo esc_html($feature); ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </section>
+                <?php endif; ?>
+
+                <?php if ($video_url) : ?>
+                    <section class="property-video">
+                        <h2>Видеообзор объекта</h2>
+                        <?php echo wp_kses(ap100_get_video_embed($video_url), [
+                            'iframe' => [
+                                'class' => true,
+                                'src' => true,
+                                'title' => true,
+                                'loading' => true,
+                                'allow' => true,
+                                'allowfullscreen' => true,
+                                'width' => true,
+                                'height' => true,
+                                'frameborder' => true,
+                            ],
+                            'a' => [
+                                'class' => true,
+                                'href' => true,
+                                'target' => true,
+                                'rel' => true,
+                            ],
+                        ]); ?>
+                    </section>
+                <?php endif; ?>
+            </main>
+
+            <aside class="property-single__aside">
+                <div class="contact-card">
+                    <p class="eyebrow">Понравился объект?</p>
+                    <h2>Обсудим детали</h2>
+                    <p>Расскажу об объекте, отвечу на вопросы и помогу организовать просмотр.</p>
+                    <?php echo do_shortcode('[ap100_form type="property" id="' . absint($post_id) . '"]'); ?>
+                </div>
+            </aside>
+        </div>
+    </section>
+    <?php
+endwhile;
+
+get_footer();

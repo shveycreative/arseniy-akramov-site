@@ -113,7 +113,7 @@
       <div class="form-row"><label for="contact-phone">Телефон</label><input id="contact-phone" name="phone" type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" required></div>
       <div class="form-row"><label for="contact-message">Кратко опишите задачу (необязательно)</label><textarea id="contact-message" name="message"></textarea></div>
       <button class="button" type="submit">Отправить запрос →</button>
-      <p class="form-note">Нажимая кнопку, вы соглашаетесь на обработку персональных данных в соответствии с политикой конфиденциальности.</p>
+      <div class="form-row"><label><input type="checkbox" name="consent" value="1" required> Я согласен(на) на обработку персональных данных. <a href="<?php echo esc_url(get_privacy_policy_url()); ?>" target="_blank" rel="noopener">Политика конфиденциальности</a></label></div><p class="form-note">Отправляя заявку, вы подтверждаете согласие на обработку указанных данных.</p>
       <?php if (isset($_GET['contact']) && $_GET['contact']==='sent'): ?><p role="status">Спасибо! Заявка отправлена.</p><?php elseif (isset($_GET['contact']) && $_GET['contact']!=='sent'): ?><p role="alert">Не удалось отправить заявку. Попробуйте связаться со мной по телефону.</p><?php endif; ?>
     </form>
   </div>

@@ -9,6 +9,7 @@ $ap100_includes = [
     '/inc/helpers.php',
     '/inc/setup.php',
     '/inc/post-types.php',
+    '/inc/locations.php',
     '/inc/meta-fields.php',
     '/inc/settings.php',
     '/inc/template-tags.php',

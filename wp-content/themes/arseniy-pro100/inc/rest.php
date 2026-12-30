@@ -26,6 +26,8 @@ add_action('rest_api_init', function () {
             $terms = get_terms([
                 'taxonomy' => $taxonomy,
                 'hide_empty' => false,
+                'orderby' => 'name',
+                'order' => 'ASC',
             ]);
 
             if (is_wp_error($terms)) {
@@ -36,10 +38,6 @@ add_action('rest_api_init', function () {
 
             foreach ($terms as $term) {
                 if ($query !== '' && stripos($term->name, $query) === false) {
-                    continue;
-                }
-
-                if (!ap100_term_has_properties($term, $taxonomy)) {
                     continue;
                 }
 

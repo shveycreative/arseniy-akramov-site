@@ -19,6 +19,7 @@ $ap100_includes = [
     '/inc/seo.php',
     '/inc/extras.php',
     '/inc/vk.php',
+    '/inc/seed-services.php',
 ];
 
 foreach ($ap100_includes as $ap100_file) {

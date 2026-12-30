@@ -25,17 +25,24 @@ $certs = [get_theme_mod('ap100_cert_1'), get_theme_mod('ap100_cert_2'), get_them
 
 <section class="section">
     <div class="container c-split">
-        <div id="about">
+        <div id="about" class="c-about">
             <h2>Опыт и экспертиза</h2>
-            <p>Профессиональный подход, глубокое знание рынка и индивидуальные решения для каждого клиента.</p>
+            <p class="c-about__intro">Профессиональный подход, глубокое знание рынка и индивидуальные решения для каждого клиента.</p>
             <div class="c-certs">
                 <?php foreach ($certs as $n => $cert) : ?>
                     <?php if ($cert) : ?>
-                        <a href="<?php echo esc_url(wp_get_attachment_url($cert)); ?>" target="_blank" rel="noopener"><?php echo wp_get_attachment_image($cert, 'medium'); ?></a>
+                        <a href="<?php echo esc_url(wp_get_attachment_url($cert)); ?>" target="_blank" rel="noopener" aria-label="<?php echo esc_attr('Открыть документ ' . ((int) $n + 1)); ?>"><?php echo wp_get_attachment_image($cert, 'medium'); ?></a>
                     <?php else : ?>
-                        <div class="c-cert-empty">Сертификат <?php echo (int) $n + 1; ?></div>
+                        <div class="c-cert-empty">Документ <?php echo (int) $n + 1; ?></div>
                     <?php endif; ?>
                 <?php endforeach; ?>
+            </div>
+
+            <div class="c-trust-panel">
+                <span class="c-trust-panel__eyebrow">Личный подход</span>
+                <h3>От первого обращения до завершения сделки</h3>
+                <p>Помогаю разобраться в задаче, рассмотреть подходящие варианты и спланировать дальнейшие шаги. Все детали и условия обсуждаем заранее — с учётом вашей ситуации.</p>
+                <a class="button button--primary" href="#contacts">Обсудить мою задачу <span aria-hidden="true">→</span></a>
             </div>
         </div>
         <div id="featured">

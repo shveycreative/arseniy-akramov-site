@@ -1748,6 +1748,10 @@ h2 { font-size: clamp(1.8rem, 3.6vw, 3rem); overflow-wrap: break-word; }
     min-height: 46px;
 }
 
+.c-trust-panel .button {
+    min-height: 46px;
+}
+
 @media (min-width: 1100px) {
     .c-split {
         grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);

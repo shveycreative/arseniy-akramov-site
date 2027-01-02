@@ -8,6 +8,7 @@ get_header();
 while (have_posts()) :
     the_post();
     $post_id = get_the_ID();
+    $is_mortgage_service = get_post_field('post_name', $post_id) === 'odobrenie-ipoteki';
     ?>
     <div class="page-head">
         <div class="container">
@@ -26,13 +27,19 @@ while (have_posts()) :
                 <?php if (has_post_thumbnail()) : ?>
                     <div class="service-single__image"><?php the_post_thumbnail('large', ['loading' => 'eager', 'decoding' => 'async']); ?></div>
                 <?php endif; ?>
-                <?php the_content(); ?>
+                <?php
+                if ($is_mortgage_service) {
+                    ap100_mortgage_guide();
+                } else {
+                    the_content();
+                }
+                ?>
             </div>
             <aside class="service-single__aside">
                 <div class="contact-card">
-                    <p class="eyebrow">Заказать услугу</p>
-                    <h2>Обсудим детали</h2>
-                    <p>Оставьте заявку, и я свяжусь с вами, чтобы уточнить задачу и следующий шаг.</p>
+                    <p class="eyebrow">Ипотека и недвижимость</p>
+                    <h2>Обсудим вашу ситуацию</h2>
+                    <p>Оставьте заявку — уточним задачу и разберём, какие варианты можно проверить с банком.</p>
                     <?php echo do_shortcode('[ap100_form type="service" id="' . $post_id . '"]'); ?>
                 </div>
             </aside>

@@ -1778,3 +1778,34 @@ h2 { font-size: clamp(1.8rem, 3.6vw, 3rem); overflow-wrap: break-word; }
         min-height: 110px;
     }
 }
+
+
+/* 1.5: thematic top collections and mortgage information */
+.featured-section { padding-block: clamp(42px, 6vw, 76px); }
+.featured-section:nth-of-type(even) { background: #fff; }
+.featured-section .section-header { margin-bottom: 28px; }
+.featured-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 20px; }
+.featured-section__more { margin: 28px 0 0; text-align: center; }
+.mortgage-teaser { background: var(--cream); }
+.mortgage-teaser__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 18px; }
+.mortgage-tile { min-height: 210px; padding: 26px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.mortgage-tile__number { display: block; margin-bottom: 22px; color: var(--red); font-size: .75rem; font-weight: 800; letter-spacing: .12em; }
+.mortgage-tile h3 { color: var(--navy); font-size: 1.25rem; }
+.mortgage-tile p { margin-bottom: 0; color: var(--muted); }
+.mortgage-teaser__action { margin: 28px 0 0; }
+.mortgage-guide { color: var(--ink); }
+.mortgage-guide__updated, .mortgage-guide__note { color: var(--muted); font-size: .9rem; }
+.mortgage-guide__item { margin: 30px 0; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+.mortgage-guide__item h3 { color: var(--navy); }
+.mortgage-rate-table-wrap { max-width: 100%; overflow-x: auto; }
+.mortgage-rate-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: .95rem; }
+.mortgage-rate-table th, .mortgage-rate-table td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: left; }
+.mortgage-rate-table th { color: var(--navy); background: var(--cream); }
+.mortgage-guide__steps { margin: 34px 0; padding: 26px; border-left: 3px solid var(--red); background: var(--cream); }
+.mortgage-guide__steps li { margin-bottom: 10px; }
+.mortgage-guide__sources { padding-top: 20px; border-top: 1px solid var(--line); font-size: .9rem; }
+.mortgage-guide__sources li { margin-bottom: 8px; }
+@media (max-width: 600px) {
+    .mortgage-guide__item, .mortgage-guide__steps { padding: 18px; }
+    .mortgage-rate-table { min-width: 480px; }
+}

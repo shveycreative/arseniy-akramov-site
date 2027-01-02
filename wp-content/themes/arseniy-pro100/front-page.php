@@ -7,7 +7,6 @@ get_header();
 $photo_id = absint(ap100_option('photo_id'));
 $hero_bg = absint(get_theme_mod('ap100_hero_bg'));
 $cta_bg = absint(get_theme_mod('ap100_cta_bg'));
-$certs = [get_theme_mod('ap100_cert_1'), get_theme_mod('ap100_cert_2'), get_theme_mod('ap100_cert_3')];
 ?>
 <section class="c-hero"<?php if ($hero_bg) : ?> style="--bg:url('<?php echo esc_url(wp_get_attachment_image_url($hero_bg, 'full')); ?>')"<?php endif; ?>>
     <div class="container c-hero__grid">
@@ -25,42 +24,24 @@ $certs = [get_theme_mod('ap100_cert_1'), get_theme_mod('ap100_cert_2'), get_them
 
 <section class="section">
     <div class="container c-split">
-        <div id="about" class="c-about">
+        <div class="c-about">
             <h2>Опыт и экспертиза</h2>
             <p class="c-about__intro">Профессиональный подход, глубокое знание рынка и индивидуальные решения для каждого клиента.</p>
-            <div class="c-certs">
-                <?php foreach ($certs as $n => $cert) : ?>
-                    <?php if ($cert) : ?>
-                        <a href="<?php echo esc_url(wp_get_attachment_url($cert)); ?>" target="_blank" rel="noopener" aria-label="<?php echo esc_attr('Открыть документ ' . ((int) $n + 1)); ?>"><?php echo wp_get_attachment_image($cert, 'medium'); ?></a>
-                    <?php else : ?>
-                        <div class="c-cert-empty">Документ <?php echo (int) $n + 1; ?></div>
-                    <?php endif; ?>
-                <?php endforeach; ?>
-            </div>
-
-            <div class="c-trust-panel">
-                <span class="c-trust-panel__eyebrow">Личный подход</span>
-                <h3>От первого обращения до завершения сделки</h3>
-                <p>Помогаю разобраться в задаче, рассмотреть подходящие варианты и спланировать дальнейшие шаги. Все детали и условия обсуждаем заранее — с учётом вашей ситуации.</p>
-                <a class="button button--primary" href="#contacts">Обсудить мою задачу <span aria-hidden="true">→</span></a>
-            </div>
         </div>
-        <div id="featured">
-            <h2>Объекты недвижимости</h2>
-            <?php $objects = new WP_Query(['post_type' => 'property', 'post_status' => 'publish', 'posts_per_page' => 3]); ?>
-            <?php if ($objects->have_posts()) : ?>
-                <div class="c-row">
-                    <?php while ($objects->have_posts()) : $objects->the_post(); ?>
-                        <?php ap100_property_card(get_the_ID()); ?>
-                    <?php endwhile; ?>
-                </div>
-                <p><a class="button button--ghost" href="<?php echo esc_url(get_post_type_archive_link('property')); ?>">Все объекты →</a></p>
-            <?php else : ?>
-                <?php ap100_empty_state('Объекты скоро появятся', 'Свяжитесь со мной, чтобы обсудить вашу задачу.', '#contacts', 'Обсудить задачу'); ?>
-            <?php endif; wp_reset_postdata(); ?>
+        <div class="c-trust-panel">
+            <span class="c-trust-panel__eyebrow">Личный подход</span>
+            <h3>От первого обращения до завершения сделки</h3>
+            <p>Помогаю разобраться в задаче, рассмотреть подходящие варианты и спланировать дальнейшие шаги. Все детали и условия обсуждаем заранее — с учётом вашей ситуации.</p>
+            <a class="button button--primary" href="#contacts">Обсудить мою задачу <span aria-hidden="true">→</span></a>
         </div>
     </div>
 </section>
+
+<?php ap100_featured_section('new_build', 'Топ новостроек', 'Интересные предложения от застройщиков.'); ?>
+<?php ap100_featured_section('secondary', 'Топ вторичной недвижимости', 'Подборка квартир и готовых объектов на вторичном рынке.'); ?>
+<?php ap100_featured_section('country', 'Топ домов и земельных участков', 'Загородные дома, коттеджи и участки для жизни и инвестиций.'); ?>
+
+<?php ap100_mortgage_teaser(); ?>
 
 <section class="section section--white" id="reviews">
     <div class="container">

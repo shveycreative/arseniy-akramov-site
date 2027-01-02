@@ -123,9 +123,9 @@ function ap100_featured_query($category = '', $limit = 4)
     ]);
 }
 
-function ap100_featured_section($category, $title, $description = '')
+function ap100_featured_section($category, $title, $description = '', $limit = 4)
 {
-    $query = ap100_featured_query($category, 4);
+    $query = ap100_featured_query($category, $limit);
     ?>
     <section class="section featured-section">
         <div class="container">

@@ -148,9 +148,11 @@ function ap100_featured_section($category, $title, $description = '', $limit = 4
             <?php endif; ?>
             <?php wp_reset_postdata(); ?>
 
-            <p class="featured-section__more">
-                <a class="button button--ghost" href="<?php echo esc_url(home_url('/top-obektov/')); ?>">Все топовые предложения →</a>
-            </p>
+            <?php if (!is_page('top-obektov')) : ?>
+                <p class="featured-section__more">
+                    <a class="button button--ghost" href="<?php echo esc_url(home_url('/top-obektov/')); ?>">Все топовые предложения →</a>
+                </p>
+            <?php endif; ?>
         </div>
     </section>
     <?php

@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('AP100_VERSION', '1.4.0');
+define('AP100_VERSION', '1.5.0');
 
 $ap100_includes = [
     '/inc/helpers.php',
@@ -19,6 +19,8 @@ $ap100_includes = [
     '/inc/seo.php',
     '/inc/extras.php',
     '/inc/vk.php',
+    '/inc/featured.php',
+    '/inc/mortgage.php',
     '/inc/seed-services.php',
 ];
 

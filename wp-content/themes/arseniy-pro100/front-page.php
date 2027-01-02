@@ -22,6 +22,21 @@ $cta_bg = absint(get_theme_mod('ap100_cta_bg'));
     </div>
 </section>
 
+<section class="section">
+    <div class="container c-split">
+        <div class="c-about">
+            <h2>Опыт и экспертиза</h2>
+            <p class="c-about__intro">Профессиональный подход, глубокое знание рынка и индивидуальные решения для каждого клиента.</p>
+        </div>
+        <div class="c-trust-panel">
+            <span class="c-trust-panel__eyebrow">Личный подход</span>
+            <h3>От первого обращения до завершения сделки</h3>
+            <p>Помогаю разобраться в задаче, рассмотреть подходящие варианты и спланировать дальнейшие шаги. Все детали и условия обсуждаем заранее — с учётом вашей ситуации.</p>
+            <a class="button button--primary" href="#contacts">Обсудить мою задачу <span aria-hidden="true">→</span></a>
+        </div>
+    </div>
+</section>
+
 <?php ap100_featured_section('new_build', 'Топ новостроек', 'Интересные предложения от застройщиков.'); ?>
 <?php ap100_featured_section('secondary', 'Топ вторичной недвижимости', 'Подборка квартир и готовых объектов на вторичном рынке.'); ?>
 <?php ap100_featured_section('country', 'Топ домов и земельных участков', 'Загородные дома, коттеджи и участки для жизни и инвестиций.'); ?>
